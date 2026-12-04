@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "id": "config",
+      "path": "plugins/config_plugin.py",
+      "priority": 10,
+      "enabled": true,
+      "settings": [
+        {
+          "key": "max_steps",
+          "label": "单轮最大步数",
+          "type": "int",
+          "default": 20,
+          "scope": "root",
+          "hint": "Agent 一次任务最多执行多少轮工具调用（全局默认）。"
+        },
+        {
+          "key": "timeout",
+          "label": "请求超时(秒)",
+          "type": "int",
+          "default": 45,
+          "scope": "root",
+          "hint": "模型请求超时时间。"
+        }
+      ],
+      "title": "配置中心"
+    },
+    {
+      "id": "prompt",
+      "path": "plugins/prompt_plugin.py",
+      "priority": 15,
+      "depends": [
+        "config"
+      ],
+      "enabled": true,
+      "settings": [
+        {
+          "key": "auto_loop",
+          "label": "自动循环",
+          "type": "bool",
+          "default": false,
+          "scope": "root",
+          "hint": "影响系统提示词中是否加入自动循环约定。"
+        },
+        {
+          "key": "vision_mode",
+          "label": "视觉模式",
+          "type": "choice",
+          "default": "cloud",
+          "scope": "root",
+          "options": [
+            {
+              "value": "cloud",
+              "label": "云视觉"
+            },
+            {
+              "value": "local",
+              "label": "本地 UIA"
+            }
+          ],
+          "hint": "决定提示词中关于定位元素的指引。"
+        }
+      ],
+      "title": "系统提示词"
+    },
+    {
+      "id": "llm",
+      "path": "plugins/llm_plugin.py",
+      "priority": 20,
+      "depends": [
+        "config"
+      ],
+      "enabled": true,
+      "settings": [
+        {
+          "key": "temperature",
+          "label": "温度 temperature",
+          "type": "float",
+          "default": 0.2,
+          "scope": "root",
+          "hint": "越高越发散，0~1 之间。"
+        },
+        {
+          "key": "max_tokens",
+          "label": "单次最大 tokens",
+          "type": "int",
+          "default": 2000,
+          "scope": "root"
+        },
+        {
+          "key": "timeout",
+          "label": "请求超时(秒)",
+          "type": "int",
+          "default": 45,
+          "scope": "root"
+        }
+      ],
+      "title": "语言模型"
+    },
+    {
+      "id": "sandbox",
+      "path": "plugins/sandbox_plugin.py",
+      "priority": 20,
+      "depends": [
+        "config"
+      ],
+      "enabled": true,
+      "settings": [
+        {
+          "key": "backend",
+          "label": "执行后端",
+          "type": "choice",
+          "default": "local",
+          "scope": "sandbox",
+          "options": [
+            {
+              "value": "local",
+              "label": "本地进程"
+            },
+            {
+              "value": "docker",
+              "label": "Docker 容器"
+            }
+          ],
+          "hint": "本地最快；Docker 更隔离。"
+        },
+        {
+          "key": "memory_mb",
+          "label": "内存上限(MB)",
+          "type": "int",
+          "default": 256,
+          "scope": "sandbox",
+          "hint": "沙盒进程可用内存上限。"
+        },
+        {
+          "key": "network",
+          "label": "允许联网",
+          "type": "bool",
+          "default": false,
+          "scope": "sandbox",
+          "hint": "是否允许沙盒内代码访问网络。"
+        },
+        {
+          "key": "docker_image",
+          "label": "Docker 镜像",
+          "type": "str",
+          "default": "python:3.10-slim",
+          "scope": "sandbox",
+          "hint": "backend=docker 时使用。"
+        }
+      ],
+      "title": "执行沙盒"
+    },
+    {
+      "id": "session",
+      "path": "plugins/session_plugin.py",
+      "priority": 20,
+      "depends": [
+        "config",
+        "prompt"
+      ],
+      "enabled": true,
+      "settings": [
+        {
+          "key": "max_history",
+          "label": "保留历史条数",
+          "type": "int",
+          "default": 30,
+          "scope": "root",
+          "hint": "单会话最多保留多少条消息。"
+        },
+        {
+          "key": "window_geometry",
+          "label": "窗口尺寸",
+          "type": "str",
+          "default": "",
+          "scope": "root",
+          "hint": "例如 1200x800+100+100，留空则自动。"
+        }
+      ],
+      "title": "会话管理"
+    },
+    {
+      "id": "tools",
+      "path": "plugins/tools_plugin.py",
+      "priority": 30,
+      "depends": [
+        "config"
+      ],
+      "enabled": true,
+      "settings": [
+        {
+          "key": "screen_max_width",
+          "label": "截图最大宽度",
+          "type": "int",
+          "default": 1280,
+          "scope": "root",
+          "hint": "截图会等比缩放到该宽度再送给模型。"
+        },
+        {
+          "key": "vision_mode",
+          "label": "视觉模式",
+          "type": "choice",
+          "default": "cloud",
+          "scope": "root",
+          "options": [
+            {
+              "value": "cloud",
+              "label": "云视觉"
+            },
+            {
+              "value": "local",
+              "label": "本地 UIA"
+            }
+          ],
+          "hint": "云视觉返回坐标；本地模式仅用 UIAutomation。"
+        }
+      ],
+      "title": "工具集"
+    },
+    {
+      "id": "memory_compress",
+      "path": "plugins/memory_compress_plugin.py",
+      "priority": 35,
+      "depends": [
+        "config",
+        "llm"
+      ],
+      "enabled": true,
+      "settings": [
+        {
+          "key": "max_history",
+          "label": "触发压缩阈值",
+          "type": "int",
+          "default": 30,
+          "min": 6,
+          "max": 200,
+          "hint": "历史消息超过该条数时触发压缩。"
+        },
+        {
+          "key": "keep_recent",
+          "label": "保留最近条数",
+          "type": "int",
+          "default": 20,
+          "min": 4,
+          "max": 100,
+          "hint": "压缩后原样保留的最近消息数量。"
+        },
+        {
+          "key": "summary_max_chars",
+          "label": "总结字数上限",
+          "type": "int",
+          "default": 200,
+          "min": 50,
+          "max": 800,
+          "hint": "生成的行动总结最多多少字。"
+        }
+      ],
+      "title": "记忆压缩"
+    },
+    {
+      "id": "agent_loop_default",
+      "path": "plugins/agent_loop_default.py",
+      "priority": 40,
+      "depends": [
+        "llm",
+        "sandbox",
+        "memory_compress"
+      ],
+      "enabled": true,
+      "settings": [
+        {
+          "key": "auto_loop",
+          "label": "自动循环执行",
+          "type": "bool",
+          "default": false,
+          "scope": "root",
+          "hint": "开启后 Agent 完成一轮会继续下一轮。"
+        },
+        {
+          "key": "max_steps",
+          "label": "单轮最大步数",
+          "type": "int",
+          "default": 20,
+          "scope": "root",
+          "hint": "一次任务内最多执行多少轮工具调用。"
+        },
+        {
+          "key": "max_loops",
+          "label": "自动循环上限",
+          "type": "int",
+          "default": 50,
+          "scope": "root",
+          "hint": "开启自动循环后最多连续执行几轮。"
+        }
+      ],
+      "title": "Agent 主循环"
+    },
+    {
+      "id": "data_flywheel",
+      "path": "plugins/data_flywheel_plugin.py",
+      "priority": 50,
+      "depends": [
+        "config"
+      ],
+      "enabled": true,
+      "settings": [
+        {
+          "key": "dataset_dir",
+          "label": "数据集目录",
+          "type": "str",
+          "default": "workspace/dataset",
+          "hint": "录制样本与标注的存放位置，可用相对路径。"
+        },
+        {
+          "key": "epochs",
+          "label": "训练轮数 epochs",
+          "type": "int",
+          "default": 100,
+          "hint": "YOLO 训练的总轮数。"
+        },
+        {
+          "key": "imgsz",
+          "label": "训练图像尺寸",
+          "type": "int",
+          "default": 640,
+          "hint": "YOLO 训练输入尺寸，越大越慢越准。"
+        }
+      ],
+      "title": "数据飞轮"
+    },
+    {
+      "id": "gui_server",
+      "path": "plugins/gui_server_plugin.py",
+      "priority": 95,
+      "depends": [
+        "llm",
+        "sandbox",
+        "session",
+        "tools",
+        "agent_loop_default",
+        "data_flywheel"
+      ],
+      "enabled": true,
+      "settings": [
+        {
+          "key": "enable_http",
+          "label": "启用 Web 界面",
+          "type": "bool",
+          "default": false,
+          "scope": "root"
+        },
+        {
+          "key": "http_host",
+          "label": "监听地址",
+          "type": "str",
+          "default": "127.0.0.1",
+          "scope": "root",
+          "hint": "0.0.0.0 表示允许局域网访问。"
+        },
+        {
+          "key": "http_port",
+          "label": "端口",
+          "type": "int",
+          "default": 8766,
+          "scope": "root"
+        },
+        {
+          "key": "auto_open_browser",
+          "label": "启动时打开浏览器",
+          "type": "bool",
+          "default": true,
+          "scope": "root"
+        }
+      ],
+      "title": "Web 界面"
+    },
+    {
+      "id": "tk_gui",
+      "path": "plugins/tk_gui_plugin.py",
+      "priority": 96,
+      "depends": [
+        "llm",
+        "sandbox",
+        "session",
+        "tools",
+        "agent_loop_default",
+        "data_flywheel"
+      ],
+      "enabled": true,
+      "settings": [
+        {
+          "key": "theme_mode",
+          "label": "主题",
+          "type": "choice",
+          "default": "light",
+          "scope": "root",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            },
+            {
+              "value": "nord",
+              "label": "Nord"
+            },
+            {
+              "value": "sepia",
+              "label": "暖纸"
+            },
+            {
+              "value": "forest",
+              "label": "青绿"
+            },
+            {
+              "value": "sky",
+              "label": "浅蓝"
+            }
+          ],
+          "hint": "也可在“通用”页实时预览并配合色轮自定义强调色。"
+        }
+      ],
+      "title": "原生窗口"
+    }
+  ]
+}

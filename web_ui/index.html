@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>猫猫 Agent</title>
+<link rel="stylesheet" href="style.css">
+<script src="marked.min.js?v=1796273895" onerror="console.warn('[markdown] marked 未找到，降级纯文本')"></script>
+</head>
+<body>
+
+<div id="loading-mask"><div class="spinner"></div><div class="mask-text">猫猫大脑启动中...</div></div>
+
+<!-- 移动端顶栏 -->
+<header class="topbar">
+  <button class="icon-btn" id="btn-drawer" aria-label="会话列表">☰</button>
+  <span class="topbar-title" id="topbar-title">猫猫 Agent</span>
+  <button class="icon-btn" id="btn-topnew" aria-label="新对话">＋</button>
+</header>
+
+<!-- 遮罩 -->
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+
+  <!-- 侧边栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <span class="brand">🐾 猫猫 Agent</span>
+      <button class="icon-btn sidebar-close" id="btn-drawer-close" aria-label="关闭">×</button>
+    </div>
+    <button class="new-chat-btn" id="btn-new">＋ 开启新对话</button>
+    <div class="session-list" id="session-list"></div>
+    <div class="sidebar-bottom">
+      <button class="ghost-btn" id="btn-settings">⚙️ 设置</button>
+    </div>
+  </aside>
+
+  <!-- 主区域 -->
+  <main class="main-area">
+    <div class="chat-scroll" id="chat-scroll">
+      <div class="chat-inner" id="chat-inner">
+        <div class="welcome" id="welcome-screen">
+          <h1>你好，我是猫猫 👋</h1>
+          <p>我可以帮你操作电脑、写代码、查资料。<br>也可以上传图片或文件，或直接在下面输入。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="attach-strip" id="attach-strip"></div>
+      <div class="composer-card">
+        <textarea id="chat-input" rows="1" placeholder="输入指令，Enter 发送 · Shift+Enter 换行"></textarea>
+        <div class="composer-actions">
+          <button class="attach-btn" id="btn-img" title="上传图片">图片</button>
+          <button class="attach-btn" id="btn-file" title="上传文件">文件</button>
+          <button class="send-btn" id="send-btn" title="发送">发送</button>
+          <button class="stop-btn" id="stop-btn" title="停止执行">停止</button>
+        </div>
+      </div>
+      <input type="file" id="file-img" accept="image/*" multiple hidden>
+      <input type="file" id="file-any" multiple hidden>
+      <div class="statusbar">
+        <button class="pill" id="pill-mode" title="点击切换单次 / 持续任务">单次任务</button>
+        <button class="pill" id="pill-model" title="点击打开设置">未配置</button>
+        <span class="pill usage-pill" id="usage-pill"
+              title="本次任务累计消耗的 token">💰 <b id="usage-total">0</b></span>
+        <span class="hint" id="status-hint">Enter 发送 · Shift+Enter 换行</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ 设置面板 ============ -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <span>设置</span>
+      <button class="icon-btn" id="btn-settings-close" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body settings-body">
+      <nav class="settings-nav" id="settings-nav"></nav>
+      <div class="settings-content" id="settings-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 插件参数面板 ============ -->
+<div class="modal-overlay" id="plugin-modal">
+  <div class="modal modal-sm" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <span id="plugin-modal-title">参数配置</span>
+      <button class="icon-btn" id="btn-plugin-close" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body" id="plugin-form"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="btn-plugin-cancel">取消</button>
+      <button class="btn primary" id="btn-plugin-save">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 重命名 -->
+<div class="modal-overlay" id="rename-modal">
+  <div class="modal modal-xs" role="dialog">
+    <div class="modal-head"><span>重命名对话</span>
+      <button class="icon-btn" id="btn-rename-close">×</button></div>
+    <div class="modal-body">
+      <div class="field">
+        <input type="text" id="rename-input" maxlength="60" placeholder="输入新标题">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="btn-rename-cancel">取消</button>
+      <button class="btn primary" id="btn-rename-ok">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 会话右键菜单 -->
+<div class="ctx-menu" id="ctx-menu">
+  <button data-act="pin">置顶</button>
+  <button data-act="rename">重命名</button>
+  <button data-act="export">导出对话</button>
+  <div class="sep"></div>
+  <button data-act="delete" class="danger">删除</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js?v=1796273895"></script>
+</body>
+</html>

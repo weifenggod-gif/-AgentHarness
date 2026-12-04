@@ -1,0 +1,53 @@
+{
+  "api_profiles": [
+    {
+      "name": "DeepSeek-V3",
+      "provider_type": "openai_compat",
+      "base_url": "https://api.deepseek.com/v1",
+      "api_key": "YOUR_API_KEY_HERE",
+      "model": "deepseek-chat"
+    },
+    {
+      "name": "千问-文本",
+      "provider_type": "openai_compat",
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "api_key": "YOUR_API_KEY_HERE",
+      "model": "qwen-max"
+    }
+  ],
+  "current_api_index": 1,
+  "vision_mode": "cloud",
+  "qwen_api_key": "YOUR_API_KEY_HERE",
+  "qwen_base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "qwen_model": "qwen-vl-plus",
+  "max_steps": 20,
+  "screen_max_width": 1280,
+  "temperature": 0.2,
+  "max_tokens": 4096,
+  "timeout": 45,
+  "max_history": 30,
+  "enable_http": true,
+  "http_host": "0.0.0.0",
+  "http_port": 8766,
+  "auto_open_browser": false,
+  "enable_inbox": true,
+  "inbox_file": "tmp/inbox.txt",
+  "auto_loop": true,
+  "max_loops": 50,
+  "window_geometry": "1792x1054",
+  "window_state": "normal",
+  "theme_mode": "dark",
+  "show_console": true,
+  "autostart": false,
+  "launch_mode": "both",
+  "sandbox": {
+    "backend": "local",
+    "docker_image": "python:3.10-slim",
+    "memory_mb": 256,
+    "network": false
+  },
+  "custom_system_prompt": "",
+  "custom_protocol": "",
+  "accent_color": null,
+  "tray_hint_shown": false
+}
